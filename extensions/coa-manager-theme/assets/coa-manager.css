@@ -1,113 +1,288 @@
-.coa-display-block {
-  margin: 2rem 0;
-  padding: 1.5rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  background-color: #f9f9f9;
+/*
+ * Ported from the WooCommerce reference plugin's assets/css/coa-storefront.css
+ * (REBUILD-PROMPT.md §5). Inherits the theme — no font-family/size, no
+ * hard-coded width, em-based sizing. Colour literals are confined to this
+ * token block: a hex fallback for older browsers, immediately overridden
+ * by a color-mix() derivation that follows the theme's currentColor.
+ */
+.coa-card,
+.coa-lookup {
+  --coa-surface: #f9f9f9;
+  --coa-surface: color-mix(in srgb, currentColor 4%, transparent);
+
+  --coa-border: #e2e2e2;
+  --coa-border: color-mix(in srgb, currentColor 14%, transparent);
+
+  --coa-text: #777777;
+  --coa-text: color-mix(in srgb, currentColor 72%, transparent);
+
+  --coa-label: #999999;
+  --coa-label: color-mix(in srgb, currentColor 55%, transparent);
+
+  /* Must be OPAQUE and lighter than the card — a translucent tint can't
+     do that, so this uses the CSS `Canvas` system color, which flips with
+     the page's color-scheme automatically. */
+  --coa-raised: #ffffff;
+  --coa-raised: Canvas;
+
+  --coa-radius: 0.25em;
+  --coa-card-radius: 0;
+  --coa-card-pad: 1.5em;
 }
 
-.coa-title {
-  margin-top: 0;
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
+.coa-card {
+  box-sizing: border-box;
+  display: grid;
+  gap: 1em;
+  padding: var(--coa-card-pad);
+  margin-block-end: 2em;
+  background: var(--coa-surface);
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-card-radius);
+  color: var(--coa-text);
+}
+.coa-card * {
+  box-sizing: border-box;
+}
+.coa-card[hidden] {
+  display: none;
 }
 
-.coa-latest-card {
-  background: white;
-  padding: 1rem;
-  border-radius: 6px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  margin-bottom: 1rem;
+.coa-card__heading {
+  margin: 0;
+  font-size: 1.1em;
 }
 
-.coa-meta p {
-  margin: 0.25rem 0;
+.coa-card__body {
+  display: grid;
+  gap: 1em;
+}
+
+.coa-latest,
+.coa-history {
+  background: var(--coa-raised);
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-radius);
+  padding: 1em;
+}
+
+.coa-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+  gap: 0.75em 1.5em;
+  margin: 0 0 1em;
+}
+.coa-facts__label {
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--coa-label);
+  margin: 0;
+}
+.coa-facts__label::after {
+  content: ":";
+}
+.coa-facts__value {
+  margin: 0.2em 0 0;
+}
+
+.coa-view {
+  display: inline-block;
+  text-decoration: none;
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-radius);
+  color: inherit;
+}
+.coa-view--primary {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0.7em 1em;
+}
+.coa-view--link {
+  padding: 0.3em 0.8em;
+  margin-inline-start: auto;
+}
+
+.coa-latest__note,
+.coa-result__note {
+  margin: 0;
+  font-size: 0.9em;
 }
 
 .coa-history {
-  margin-top: 1rem;
+  padding: 0;
 }
-
-.coa-history summary {
+.coa-history__toggle {
   cursor: pointer;
-  font-weight: bold;
-  padding: 0.5rem 0;
-}
-
-.coa-history-item {
+  padding: 0.75em 1em;
+  list-style: none;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid #eee;
 }
-
-.coa-field {
-  margin-bottom: 1rem;
+.coa-history__toggle::-webkit-details-marker {
+  display: none;
 }
-
-/* Lightbox styles */
-.coa-lightbox {
-  position: fixed;
-  z-index: 9999;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0,0,0,0.8);
+.coa-history__toggle::after {
+  content: "";
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.coa-history[open] .coa-history__toggle::after {
+  transform: rotate(-135deg);
+}
+.coa-history__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--coa-border);
+}
+.coa-row {
   display: flex;
-  justify-content: center;
   align-items: center;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: transform;
-  isolation: isolate;
+  gap: 1em;
+  padding: 0.75em 1em;
+  border-bottom: 1px solid var(--coa-border);
 }
-
-.coa-lightbox-content {
-  max-width: 90vw;
-  max-height: 90vh;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-  border-radius: 4px;
+.coa-row:last-child {
+  border-bottom: none;
 }
-
-.coa-lightbox-close {
-  position: absolute;
-  top: 20px;
-  right: 30px;
-  color: white;
-  font-size: 40px;
+.coa-row__date {
   font-weight: bold;
-  cursor: pointer;
+}
+.coa-row__unavailable {
+  color: var(--coa-label);
+  margin-inline-start: auto;
 }
 
-.coa-lightbox-close:hover {
-  color: #ccc;
+.coa-storefront__prompt,
+.coa-storefront__empty,
+.coa-storefront__error {
+  margin: 0;
+}
+.coa-storefront__retry {
+  margin-top: 0.5em;
 }
 
-.coa-lightbox-nav {
+.screen-reader-text {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255,255,255,0.15);
-  color: white;
-  border: none;
-  font-size: 48px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  white-space: nowrap;
+}
+
+/* --- COA Lookup ---------------------------------------------------------- */
+
+.coa-lookup {
+  display: grid;
+  gap: 1em;
+  margin-block-end: 2em;
+}
+.coa-lookup__label {
+  display: block;
+  margin-block-end: 0.4em;
+}
+.coa-lookup__controls {
+  display: flex;
+  gap: 0.5em;
+}
+.coa-lookup__input {
+  flex: 1 1 auto;
+  padding: 0.6em 0.8em;
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-radius);
+}
+.coa-lookup__submit {
+  padding: 0.6em 1.2em;
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-radius);
+  background: var(--coa-raised);
   cursor: pointer;
-  padding: 8px 16px;
-  border-radius: 4px;
-  z-index: 1001;
-  line-height: 1;
-  transition: background 0.2s;
+}
+.coa-lookup__hint {
+  margin: 0.4em 0 0;
+  font-size: 0.85em;
+  color: var(--coa-label);
+}
+.coa-lookup__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1em;
+}
+.coa-result {
+  background: var(--coa-raised);
+  border: 1px solid var(--coa-border);
+  border-radius: var(--coa-radius);
+  padding: 1em;
+}
+.coa-result__title {
+  margin: 0 0 0.5em;
+  font-size: 1em;
+}
+.coa-lookup__count,
+.coa-lookup__note,
+.coa-lookup__message {
+  margin: 0;
+}
+.coa-lookup__message--error {
+  color: #b42318;
 }
 
-.coa-lightbox-nav:hover {
-  background: rgba(255,255,255,0.3);
+/* --- Lightbox ------------------------------------------------------------ */
+
+.coa-lightbox {
+  border: none;
+  padding: 0;
+  max-width: min(92vw, 900px);
+  max-height: 92vh;
+  background: Canvas;
+  border-radius: var(--coa-radius);
+}
+.coa-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.coa-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  padding: 0.5em 0.75em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.coa-lightbox__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5em;
+  max-height: calc(92vh - 3em);
+  overflow: auto;
+}
+.coa-lightbox__body img {
+  max-width: 100%;
+  max-height: calc(92vh - 4em);
+  display: block;
+}
+.coa-lightbox button {
+  cursor: pointer;
 }
 
-.coa-lightbox-prev {
-  left: 20px;
-}
-
-.coa-lightbox-next {
-  right: 20px;
+@media print {
+  .coa-history {
+    display: block !important;
+  }
+  .coa-storefront__prompt,
+  .coa-storefront__error,
+  .coa-view,
+  .coa-lightbox {
+    display: none !important;
+  }
 }

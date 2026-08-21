@@ -6,16 +6,30 @@ import {
 } from "@shopify/shopify-app-remix/server";
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
+import { ensureMetafieldDefinitions } from "./lib/coa/metafields.server";
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
   apiSecretKey: process.env.SHOPIFY_API_SECRET || "",
-  apiVersion: ApiVersion.January25,
+  apiVersion: ApiVersion.April26, // must match [webhooks] api_version in shopify.app.toml ("2026-04")
   scopes: process.env.SCOPES?.split(","),
   appUrl: process.env.SHOPIFY_APP_URL || "",
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,
+  hooks: {
+    afterAuth: async ({ session, admin }) => {
+      // Idempotent — safe to run on every auth, including re-auth after a
+      // scopes_update. A metafield with no definition renders blank with no
+      // error, so this must run before the admin UI or storefront ever
+      // reads/writes coa_sku_override / coa_pinned_id.
+      try {
+        await ensureMetafieldDefinitions(admin.graphql);
+      } catch (error) {
+        console.error(`[coa] ensureMetafieldDefinitions failed for ${session.shop}:`, error);
+      }
+    },
+  },
   future: {
     unstable_newEmbeddedAuthStrategy: true,
     expiringOfflineAccessTokens: true,
@@ -26,7 +40,7 @@ const shopify = shopifyApp({
 });
 
 export default shopify;
-export const apiVersion = ApiVersion.January25;
+export const apiVersion = ApiVersion.April26;
 export const addDocumentResponseHeaders = shopify.addDocumentResponseHeaders;
 export const authenticate = shopify.authenticate;
 export const unauthenticated = shopify.unauthenticated;

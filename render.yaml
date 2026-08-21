@@ -1,0 +1,68 @@
+# Render Blueprint for the COA Manager Shopify app.
+#
+# REBUILD-PROMPT.md §1: none of this existed in the repo before. Service
+# name/region/plan and a few env values were confirmed directly against the
+# Render dashboard during this rebuild (marked CONFIRMED below); anything
+# still marked `# CONFIRM` is inferred and needs a dashboard check.
+#
+# IMPORTANT: REBUILD-PROMPT.md §0 claimed client_id
+# dbb71566e1d148e989b5841b5c9b193a was canonical. That was WRONG — checked
+# against the Shopify Partners dashboard during this rebuild, the real
+# registered app (and the one Render's SHOPIFY_API_KEY/SECRET pair actually
+# authenticates as) is 20f7cfb56e1491147d5d10659fefd09a, which is what
+# shopify.app.toml now has. If you ever see dbb71566... again anywhere,
+# it's the wrong value.
+#
+# This file is not wired up to actually change the existing service —
+# Render's auto-deploy for this service is configured in the dashboard
+# against this repo+branch, not via this blueprint. Do not run
+# `render blueprint launch` (or equivalent) against this file without
+# first confirming it matches the live service, or it risks creating a
+# second service instead of describing the existing one.
+
+services:
+  - type: web
+    name: coamngr # CONFIRM — inferred from the coamngr.onrender.com hostname
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter # CONFIRM against the dashboard
+    region: oregon # CONFIRM against the dashboard
+    healthCheckPath: /healthz
+    disk:
+      name: coamngr-data
+      mountPath: /app/data # CONFIRMED — matches DATABASE_URL below
+      sizeGB: 1 # CONFIRM
+    envVars:
+      # --- Shopify ---------------------------------------------------------
+      - key: SHOPIFY_API_KEY
+        sync: false # CONFIRMED must equal 20f7cfb56e1491147d5d10659fefd09a
+      - key: SHOPIFY_API_SECRET
+        sync: false
+      - key: SHOPIFY_APP_URL
+        value: https://coamngr.onrender.com # CONFIRMED
+      - key: SCOPES
+        value: read_products,write_products
+        # CONFIRMED: this var does not currently exist on Render at all — only
+        # DATABASE_URL/SHOPIFY_API_KEY/SHOPIFY_API_SECRET/SHOPIFY_APP_URL are
+        # set. That's not broken: the actually-granted scopes come from
+        # whatever `shopify app deploy` last pushed from this file's
+        # [access_scopes] block, not this env var — shopify.server.ts's
+        # `process.env.SCOPES?.split(",")` degrades safely to undefined when
+        # absent. Adding it explicitly here is a nice-to-have for consistency,
+        # not a fix for something broken.
+      - key: SHOP_CUSTOM_DOMAIN
+        sync: false # optional — only set if a merchant uses a custom domain
+      # --- Database (Prisma / SQLite on the persistent disk) --------------
+      - key: DATABASE_URL
+        value: file:/app/data/dev.sqlite # CONFIRMED
+      # --- COA Database public API (new in this rebuild) ------------------
+      - key: COA_API_BASE_URL
+        value: https://coa-database.onrender.com/api/public/v1 # CONFIRMED
+      - key: COA_API_KEY
+        sync: false # secret — one key per brand, set directly in the Render dashboard, never committed
+      - key: COA_CACHE_TTL_SECONDS
+        value: "300" # optional, clamped [60, 86400] by app/lib/coa/client.server.ts
+      - key: PORT
+        value: "3000"
+      - key: NODE_ENV
+        value: production

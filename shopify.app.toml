@@ -1,6 +1,6 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "dbb71566e1d148e989b5841b5c9b193a"
+client_id = "20f7cfb56e1491147d5d10659fefd09a"
 name = "COA manager"
 application_url = "https://coamngr.onrender.com"
 embedded = true
@@ -19,9 +19,26 @@ api_version = "2026-04"
   uri = "/webhooks/app/uninstalled"
   topics = [ "app/uninstalled" ]
 
+  # Mandatory GDPR webhooks for App Store distribution. This app stores no
+  # customer data, so these are trivial acknowledgements — see
+  # app/routes/webhooks.customers.data_request.tsx et al.
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/data_request"
+  topics = [ "customers/data_request" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/customers/redact"
+  topics = [ "customers/redact" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/shop/redact"
+  topics = [ "shop/redact" ]
+
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_files,write_files,read_metaobjects,write_metaobjects,read_online_store_pages,write_online_store_pages,read_product_feeds,write_product_feeds,read_product_listings,write_product_listings,read_products,write_products"
+# Reduced from the original 12 scopes (§3A) — the app only ever reads/writes
+# product and variant metafields and reads product/variant data.
+scopes = "read_products,write_products"
 optional_scopes = [ ]
 use_legacy_install_flow = false
 
