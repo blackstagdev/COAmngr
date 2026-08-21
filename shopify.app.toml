@@ -19,20 +19,15 @@ api_version = "2026-04"
   uri = "/webhooks/app/uninstalled"
   topics = [ "app/uninstalled" ]
 
-  # Mandatory GDPR webhooks for App Store distribution. This app stores no
-  # customer data, so these are trivial acknowledgements — see
-  # app/routes/webhooks.customers.data_request.tsx et al.
-  [[webhooks.subscriptions]]
-  uri = "/webhooks/customers/data_request"
-  topics = [ "customers/data_request" ]
-
-  [[webhooks.subscriptions]]
-  uri = "/webhooks/customers/redact"
-  topics = [ "customers/redact" ]
-
-  [[webhooks.subscriptions]]
-  uri = "/webhooks/shop/redact"
-  topics = [ "shop/redact" ]
+# Mandatory GDPR webhooks for App Store distribution. These are NOT regular
+# [[webhooks.subscriptions]] topics — Shopify rejects them there ("invalid
+# topic") — they're declared through this dedicated table instead. This app
+# stores no customer data, so the handlers are trivial acknowledgements; see
+# app/routes/webhooks.customers.data_request.tsx et al.
+[webhooks.privacy_compliance]
+customer_data_request_url = "https://coamngr.onrender.com/webhooks/customers/data_request"
+customer_deletion_url = "https://coamngr.onrender.com/webhooks/customers/redact"
+shop_deletion_url = "https://coamngr.onrender.com/webhooks/shop/redact"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
