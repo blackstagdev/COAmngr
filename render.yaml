@@ -42,14 +42,14 @@ services:
         value: https://coamngr.onrender.com # CONFIRMED
       - key: SCOPES
         value: read_products,write_products
-        # CONFIRMED: this var does not currently exist on Render at all — only
-        # DATABASE_URL/SHOPIFY_API_KEY/SHOPIFY_API_SECRET/SHOPIFY_APP_URL are
-        # set. That's not broken: the actually-granted scopes come from
-        # whatever `shopify app deploy` last pushed from this file's
-        # [access_scopes] block, not this env var — shopify.server.ts's
-        # `process.env.SCOPES?.split(",")` degrades safely to undefined when
-        # absent. Adding it explicitly here is a nice-to-have for consistency,
-        # not a fix for something broken.
+        # REQUIRED, confirmed the hard way: this was missing on Render for
+        # most of this rebuild. Its absence didn't break authenticate.admin
+        # (the embedded admin pages kept working), but it broke
+        # authenticate.public.appProxy — both storefront routes
+        # (api.card.tsx, api.search.tsx) failed to resolve a session/admin
+        # client without it, surfacing as a generic "Certificates could not
+        # be loaded right now" error on the storefront. Fixed once this was
+        # added and the service redeployed.
       - key: SHOP_CUSTOM_DOMAIN
         sync: false # optional — only set if a merchant uses a custom domain
       # --- Database (Prisma / SQLite on the persistent disk) --------------

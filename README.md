@@ -43,7 +43,7 @@ see the parity map in `REBUILD-PROMPT.md` §4:
 |---|---|---|
 | `SHOPIFY_API_KEY` / `SHOPIFY_API_SECRET` | yes | Must match `client_id` in `shopify.app.toml` (`20f7cfb56e1491147d5d10659fefd09a` — confirmed against the Shopify Partners dashboard; `REBUILD-PROMPT.md`'s claim that `dbb71566e1d148e989b5841b5c9b193a` was canonical was wrong). |
 | `SHOPIFY_APP_URL` | yes | `https://coamngr.onrender.com` |
-| `SCOPES` | no | `read_products,write_products`. Confirmed **not currently set on Render** — harmless, since the actually-granted scopes come from `shopify app deploy` pushing `shopify.app.toml`'s `[access_scopes]`, not this var. Worth adding for consistency, not required. |
+| `SCOPES` | **yes** | `read_products,write_products`. This was missing on Render throughout most of this rebuild and turned out to matter: with it unset, `authenticate.public.appProxy` (used by both storefront routes) failed to resolve a session/admin client, so the storefront blocks showed a generic retryable error. Confirmed fixed once this was added and the service redeployed. |
 | `DATABASE_URL` | yes | Points at the SQLite file on Render's persistent disk. Session storage only. |
 | `COA_API_BASE_URL` | yes | `https://coa-database.onrender.com/api/public/v1` — new in this rebuild, not previously configured. Not secret; committed as a plain value in `render.yaml`. |
 | `COA_API_KEY` | yes | One key per brand — new in this rebuild. Secret; set directly in the Render dashboard, never committed. |
@@ -82,20 +82,31 @@ Ported from `REBUILD-PROMPT.md` §11:
    would require `read_themes`, which the deliberately minimal scope set
    (`read_products,write_products`) excludes.
 
-## What has not been verified
-
-No Shopify code in this rebuild has been run against a live store from this environment — no
-dev-store OAuth flow, no theme editor, no real variant-following test on the Refresh theme, no
-lightbox in a real browser. What *has* been verified:
+## What has been verified (updated after a real deploy)
 
 - `app/lib/coa/*`'s logic, by hand-written test payloads covering nulls, an unsupported
-  `schema_version`, truncated pages, and pin float/inheritance rules.
-- `npm run build` and `tsc --noEmit` are clean (aside from one pre-existing, unrelated type
-  conflict between two nested `@shopify/shopify-api` versions — present before this rebuild, not
-  introduced by it, and invisible at runtime since it's a dev-time-only type check).
-- Both blocks' `{% schema %}` blocks are valid JSON; the storefront JS passes a syntax check.
+  `schema_version`, truncated pages, and pin float/inheritance rules, plus a live run against the
+  real COA Database (`testConnection`, `skuIndex`, `coasForSku` on a real SKU with `total` genuinely
+  exceeding `count`, an unknown SKU correctly returning `empty` not an error, cache-hit timing).
+- `npm run build`, `tsc --noEmit`, and `eslint` are clean (aside from one pre-existing, unrelated
+  type conflict between two nested `@shopify/shopify-api` versions — present before this rebuild,
+  invisible at runtime).
+- `shopify app deploy` has been run successfully against the real registered app (`coa-manager-6`).
+- **The COA Display block renders live on a real product page**, fetching from the app proxy and
+  showing real certificate data.
+- **The COA Lookup block works live** on a real page.
 
-Before relying on this in production: run `shopify app dev` against a real dev store, place both
-blocks in the theme editor, and walk through the failure-path checklist in `REBUILD-PROMPT.md` §13
-(unknown SKU, wrong base URL, revoked key, a truncated `page_count`, flipping variants repeatedly on
-a real Online Store 2.0 theme).
+## What has not been verified
+
+- Variant-following on a real multi-variant product on the Refresh theme (§7's poll/event
+  reconciliation logic hasn't been exercised against real theme markup yet).
+- The `<dialog>` lightbox in a real browser.
+- The no-JS fallback path for the Lookup block (JS disabled).
+- The admin UI (`app/routes/app.products.$id.tsx`) — SKU override and pin-picker round-trips.
+- The failure-path checklist in `REBUILD-PROMPT.md` §13 (wrong base URL, revoked key, a truncated
+  `page_count`, rapid variant flipping).
+
+Two real deploy-time env var issues were caught only by actually trying this in production, not by
+anything checkable from a dev environment — worth remembering before assuming static checks are
+sufficient: `SCOPES` being unset broke `authenticate.public.appProxy` silently (§ env vars table),
+and the GDPR webhook topics were declared in the wrong TOML table entirely.
