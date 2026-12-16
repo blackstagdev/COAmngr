@@ -47,6 +47,7 @@ see the parity map in `REBUILD-PROMPT.md` §4:
 | `DATABASE_URL` | yes | Points at the SQLite file on Render's persistent disk. Session storage only. |
 | `COA_API_BASE_URL` | yes | `https://coa-database.onrender.com/api/public/v1` — new in this rebuild, not previously configured. Not secret; committed as a plain value in `render.yaml`. |
 | `COA_API_KEY` | yes | One key per brand — new in this rebuild. Secret; set directly in the Render dashboard, never committed. |
+| `COA_FEED_SECRET` | no | Enables `GET /internal/products`, the read-only published-catalogue feed the COA Database's Missing-COA dashboard syncs from. A long random string; the same value goes into the COA Database's store connection. Unset = the route answers 503. Secret; set in the Render dashboard, never committed. |
 | `COA_CACHE_TTL_SECONDS` | no | Default 300, clamped `[60, 86400]`. |
 | `SHOP_CUSTOM_DOMAIN` | no | Only if a merchant uses a custom domain. |
 | `PORT` | no | Defaults to 3000 (`Dockerfile` exposes 3000). |

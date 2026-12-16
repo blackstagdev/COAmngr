@@ -60,6 +60,8 @@ services:
         value: https://coa-database.onrender.com/api/public/v1 # CONFIRMED
       - key: COA_API_KEY
         sync: false # secret — one key per brand, set directly in the Render dashboard, never committed
+      - key: COA_FEED_SECRET
+        sync: false # secret — enables GET /internal/products for the COA Database dashboard; unset = 503
       - key: COA_CACHE_TTL_SECONDS
         value: "300" # optional, clamped [60, 86400] by app/lib/coa/client.server.ts
       - key: PORT
